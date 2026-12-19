@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+python3 -B -m unittest discover -s tests -t .
+python3 -B - <<'PY'
+import os
+import subprocess
+import sys
+
+for module in ("isbn_10_check", "isbn_10_check.cli"):
+    result = subprocess.run([sys.executable, "-B", "-m", module], capture_output=True)
+    if (result.returncode, result.stdout, result.stderr) != (2, b"", b"usage\n"):
+        raise SystemExit("module usage check failed: " + module)
+
+for root, dirs, files in os.walk(".", followlinks=False):
+    for name in list(dirs):
+        path = os.path.join(root, name)
+        if os.path.islink(path):
+            raise SystemExit("symlink: " + path)
+        if name == "__pycache__":
+            raise SystemExit("cache directory: " + path)
+        if root == "." and name == ".git":
+            dirs.remove(name)
+    for name in files:
+        path = os.path.join(root, name)
+        if os.path.islink(path):
+            raise SystemExit("symlink: " + path)
+        with open(path, "rb") as file:
+            contents = file.read()
+        if b"\0" in contents:
+            raise SystemExit("NUL byte: " + path)
+        try:
+            contents.decode("utf-8")
+        except UnicodeDecodeError:
+            raise SystemExit("not UTF-8: " + path)
+PY
