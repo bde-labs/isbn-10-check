@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isbn-10-check"
+version = "0.1.0"
+description = "Check one saved ISBN-10 with weights 10 through 1 and modulus 11."
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = []
+keywords = ["isbn", "isbn-10", "check-digit", "modulus-11", "books", "identifier"]
+
+[project.scripts]
+isbn-10-check = "isbn_10_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bde-labs/isbn-10-check"
+Repository = "https://github.com/bde-labs/isbn-10-check"
+Issues = "https://github.com/bde-labs/isbn-10-check/issues"
+
+[tool.setuptools]
+packages = ["isbn_10_check"]
